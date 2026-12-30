@@ -20,7 +20,10 @@ public class ProductSeeder implements CommandLineRunner {
     @Override
     public void run(String... args) {
 
+        if (productRepository.count() > 0) return;
+
         Product product = Product.builder()
+        .sku("SAMSUNG-S24")
         .name("Samsung Galaxy S24")
         .description("Smartphone con IA")
         .price(BigDecimal.valueOf(12000))

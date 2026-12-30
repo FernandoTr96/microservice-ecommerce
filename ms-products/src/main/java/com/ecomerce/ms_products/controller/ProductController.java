@@ -43,6 +43,12 @@ public class ProductController {
         return productService.findById(id);
     }
 
+    @GetMapping("/sku/{sku}")
+    @ResponseStatus(HttpStatus.OK)
+    public ProductResponseDTO getBySku(@PathVariable String sku){
+        return productService.findBySku(sku);
+    }
+
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.OK)
     public ProductResponseDTO delete(@PathVariable String id){
