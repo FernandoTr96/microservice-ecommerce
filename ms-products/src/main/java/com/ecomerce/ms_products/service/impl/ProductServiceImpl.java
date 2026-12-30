@@ -43,6 +43,12 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
+    public ProductResponseDTO findBySku(String sku) {
+        Product product = repository.findBySku(sku).orElseThrow(()-> new ResourceNotFoundException("Product","sku", sku));
+        return mapper.toResponse(product);
+    }
+
+    @Override
     public ProductResponseDTO update(String id, ProductRequestDTO request) {
         Product product = repository.findById(id).orElseThrow(()-> new ResourceNotFoundException("Product","id", id));
         mapper.updateProductFromRequest(request, product);

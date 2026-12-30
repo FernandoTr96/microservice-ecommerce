@@ -46,6 +46,12 @@ public class MongoConfig extends AbstractMongoClientConfiguration {
         return database;
     }
 
+    // Necesario para que se creen los indices declarados con @Indexed
+    @Override
+    protected boolean autoIndexCreation() {
+        return true;
+    }
+
     @Bean
     @Override
     public MongoClient mongoClient() {

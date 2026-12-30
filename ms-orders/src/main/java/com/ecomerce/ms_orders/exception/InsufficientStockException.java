@@ -7,22 +7,18 @@ public class InsufficientStockException extends RuntimeException {
 
     private final String sku;
     private final Integer requestedQuantity;
-    private final Integer availableQuantity;
 
     public InsufficientStockException(
             String sku,
-            Integer requestedQuantity,
-            Integer availableQuantity) {
+            Integer requestedQuantity) {
 
         super(String.format(
-                "Insufficient stock for SKU '%s'. Requested: %d, Available: %d",
+                "Insufficient stock for SKU '%s'. Requested: %d",
                 sku,
-                requestedQuantity,
-                availableQuantity
+                requestedQuantity
         ));
 
         this.sku = sku;
         this.requestedQuantity = requestedQuantity;
-        this.availableQuantity = availableQuantity;
     }
 }

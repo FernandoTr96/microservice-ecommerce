@@ -8,4 +8,5 @@ import java.util.Optional;
 public interface InventoryRepository extends JpaRepository<Inventory,Long> {
     Optional<Inventory> findBySku(String sku);
     boolean existsBySku(String sku);
+    boolean existsBySkuAndIdNot(String sku, Long id);
 }

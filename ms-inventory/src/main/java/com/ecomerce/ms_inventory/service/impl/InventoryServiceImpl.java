@@ -56,6 +56,7 @@ public class InventoryServiceImpl implements InventoryService {
     @Override
     public InventoryResponseDTO update(Long id, InventoryRequestDTO request) {
         Inventory inventory = repository.findById(id).orElseThrow(()-> new ResourceNotFoundException("Inventory","id",id));
+        if(repository.existsBySkuAndIdNot(request.getSku(), id)) throw new AlreadyExistsException(String.format("Inventory with SKU '%s' already exists", request.getSku()));
         mapper.updateFromRequest(request, inventory);
         Inventory inventoryUpdated = repository.save(inventory);
         log.info("Inventario con SKU {} actualizado", inventoryUpdated.getSku());
@@ -84,7 +85,8 @@ public class InventoryServiceImpl implements InventoryService {
     @Transactional
     public void reduceStock(String sku, Integer quantity) {
         var inventory = repository.findBySku(sku).orElseThrow(() -> new ResourceNotFoundException("Inventory", "sku", sku));
-        if (inventory.getQuantity() < quantity) throw new InsufficientStockException(sku, quantity, inventory.getQuantity());
+        // Con backorders activos el stock puede quedar negativo: son las unidades pendientes de reponer
+        if (!allowBackOrders && inventory.getQuantity() < quantity) throw new InsufficientStockException(sku, quantity, inventory.getQuantity());
         inventory.setQuantity(inventory.getQuantity() - quantity);
         repository.save(inventory);
     }

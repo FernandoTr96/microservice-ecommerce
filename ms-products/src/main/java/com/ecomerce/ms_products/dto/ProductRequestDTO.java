@@ -7,6 +7,8 @@ import jakarta.validation.constraints.Positive;
 import java.math.BigDecimal;
 
 public record ProductRequestDTO(
+        @NotBlank(message = "El sku es requerido")
+        String sku,
         @NotBlank(message = "El nombre del producto es requerido")
         String name,
         String description,

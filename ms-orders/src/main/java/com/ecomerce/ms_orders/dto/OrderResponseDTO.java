@@ -13,5 +13,5 @@ import java.util.List;
 public class OrderResponseDTO {
     private Long id;
     private String orderNumber;
-    private List<OrderLineItemsRequestDTO> orderLineItemsDtoList;
+    private List<OrderLineItemsResponseDTO> orderLineItemsDtoList;
 }

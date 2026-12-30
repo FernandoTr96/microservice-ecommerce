@@ -1,12 +1,16 @@
 package com.ecomerce.ms_orders.exception;
 
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ProblemDetail;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
+import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
 import java.net.URI;
 import java.time.Instant;
@@ -15,7 +19,7 @@ import java.util.Map;
 
 @RestControllerAdvice
 @Slf4j
-public class GlobalControllerAdvice {
+public class GlobalControllerAdvice extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(ResourceNotFoundException.class)
     public ProblemDetail handleResourceNotFoundException(ResourceNotFoundException ex, WebRequest request) {
@@ -30,8 +34,8 @@ public class GlobalControllerAdvice {
         return problemDetail;
     }
 
-    @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ProblemDetail handleMethodArgumentNotValidException(MethodArgumentNotValidException ex) {
+    @Override
+    protected ResponseEntity<Object> handleMethodArgumentNotValid(MethodArgumentNotValidException ex, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
         ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "La validación falló");
         problemDetail.setTitle("Error de validación");
         problemDetail.setType(URI.create("https://api.ecommerce.com/errors/validation"));
@@ -40,11 +44,11 @@ public class GlobalControllerAdvice {
         ex.getBindingResult().getFieldErrors().forEach(error ->
                 errorMap.put(error.getField(), error.getDefaultMessage()));
         problemDetail.setProperty("errors", errorMap);
-        return problemDetail;
+        return handleExceptionInternal(ex, problemDetail, headers, status, request);
     }
 
     @ExceptionHandler(Exception.class)
-    public ProblemDetail handleException(Exception ex, WebRequest request) {
+    public ProblemDetail handleUnexpectedException(Exception ex, WebRequest request) {
         log.error("Error inesperado {}: {}", request.getDescription(false), ex.getMessage(), ex);
         ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(HttpStatus.INTERNAL_SERVER_ERROR, "Error interno inesperado");
         problemDetail.setTitle("Internal Server Error");
@@ -63,6 +67,22 @@ public class GlobalControllerAdvice {
         detail.setTitle("Insufficient Stock");
         detail.setProperty("Timestamp", Instant.now());
 
+        return detail;
+    }
+
+    @ExceptionHandler(ProductServiceException.class)
+    public ProblemDetail handleProductServiceException(ProductServiceException e) {
+        ProblemDetail detail = ProblemDetail.forStatusAndDetail(HttpStatus.SERVICE_UNAVAILABLE, e.getMessage());
+        detail.setTitle("Product Service Unavailable");
+        detail.setProperty("Timestamp", Instant.now());
+        return detail;
+    }
+
+    @ExceptionHandler(OrdersDisabledException.class)
+    public ProblemDetail handleOrdersDisabledException(OrdersDisabledException e) {
+        ProblemDetail detail = ProblemDetail.forStatusAndDetail(HttpStatus.SERVICE_UNAVAILABLE, e.getMessage());
+        detail.setTitle("Orders Disabled");
+        detail.setProperty("Timestamp", Instant.now());
         return detail;
     }
 
