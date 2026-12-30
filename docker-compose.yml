@@ -30,10 +30,43 @@ services:
       - POSTGRES_DB=${POSTGRES_DB}
     volumes:
       - order_data:/var/lib/postgresql/data
+  keycloak-db:
+    image: postgres:16-alpine
+    container_name: keycloak-db
+    ports:
+      - "${KEYCLOAK_POSTGRES_PORT}:5432"
+    environment:
+      - POSTGRES_USER=${KEYCLOAK_POSTGRES_USER}
+      - POSTGRES_PASSWORD=${KEYCLOAK_POSTGRES_PASSWORD}
+      - POSTGRES_DB=${KEYCLOAK_POSTGRES_DB}
+    volumes:
+      - keycloak_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${KEYCLOAK_POSTGRES_USER} -d ${KEYCLOAK_POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+  keycloak:
+    image: quay.io/keycloak/keycloak:24.0.1
+    container_name: keycloak
+    command: start-dev # Modo desarrollo (rápido y sin HTTPS obligatorio)
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://${KEYCLOAK_POSTGRES_HOST}:5432/${KEYCLOAK_POSTGRES_DB}
+      KC_DB_USERNAME: ${KEYCLOAK_POSTGRES_USER}
+      KC_DB_PASSWORD: ${KEYCLOAK_POSTGRES_PASSWORD}
+      KEYCLOAK_ADMIN: ${KEYCLOAK_ADMIN}
+      KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD}
+    ports:
+      - "${KEYCLOAK_PORT}:8080"
+    depends_on:
+      keycloak-db:
+        condition: service_healthy
 volumes:
   mongo_data:
   inventory_data:
   order_data:
+  keycloak_data:
 
 #  ms-products:
 #    build: .              # Usa el Dockerfile de la carpeta actual
