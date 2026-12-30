@@ -46,7 +46,7 @@ public class ProductController {
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.OK)
     public ProductResponseDTO delete(@PathVariable String id){
-        return productService.findById(id);
+        return productService.delete(id);
     }
 
     @PutMapping("/{id}")

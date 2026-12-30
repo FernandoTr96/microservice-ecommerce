@@ -38,7 +38,7 @@ public class InventoryController {
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.OK)
     public InventoryResponseDTO delete(@PathVariable Long id){
-        return inventoryService.findById(id);
+        return inventoryService.delete(id);
     }
 
     @PutMapping("/{id}")

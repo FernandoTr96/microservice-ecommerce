@@ -84,7 +84,7 @@ public class InventoryServiceImpl implements InventoryService {
     @Transactional
     public void reduceStock(String sku, Integer quantity) {
         var inventory = repository.findBySku(sku).orElseThrow(() -> new ResourceNotFoundException("Inventory", "sku", sku));
-        if (inventory.getQuantity() <= quantity) throw new InsufficientStockException(sku, quantity, inventory.getQuantity());
+        if (inventory.getQuantity() < quantity) throw new InsufficientStockException(sku, quantity, inventory.getQuantity());
         inventory.setQuantity(inventory.getQuantity() - quantity);
         repository.save(inventory);
     }
