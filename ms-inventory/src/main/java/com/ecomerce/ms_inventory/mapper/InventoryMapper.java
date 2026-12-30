@@ -10,7 +10,7 @@ import org.mapstruct.MappingTarget;
 @Mapper(componentModel = "spring")
 public interface InventoryMapper {
    Inventory toModel(InventoryRequestDTO request);
-   @Mapping(target = "inStock", expression = "java(inventory.getQuantity() > 0)")
+   @Mapping(target = "inStock", expression = "java(inventory.getQuantity() != null && inventory.getQuantity() > 0)")
    InventoryResponseDTO toResponse(Inventory inventory);
    @Mapping(target = "id", ignore = true)
    void updateFromRequest(InventoryRequestDTO request, @MappingTarget Inventory inventory);
