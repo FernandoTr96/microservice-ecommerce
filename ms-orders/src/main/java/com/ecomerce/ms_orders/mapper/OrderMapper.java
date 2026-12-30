@@ -18,7 +18,9 @@ public interface OrderMapper {
     Order toOrder(OrderRequestDTO orderRequest);
 
     // Método auxiliar (MapStruct lo usa automáticamente para convertir cada ítem de la lista)
-    // Aquí NO hace falta @Mapping porque los campos (sku, price, quantity) se llaman igual.
+    // El precio no viene en el request: lo asigna el servicio con el valor de ms-products
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "price", ignore = true)
     OrderLineItems toOrderLineItems(OrderLineItemsRequestDTO orderLineItemsRequest);
 
 
